@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZDM - 优惠信息聚合</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="header-top">
+                <h1>优惠信息聚合</h1>
+                <div class="tab-nav">
+                    <button class="tab-btn active" data-tab="products">商品列表</button>
+                    <button class="tab-btn" data-tab="monitor">
+                        定向监控
+                        <span id="alert-badge" class="alert-badge" style="display:none;">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 商品列表控制栏 -->
+            <div id="products-controls" class="controls">
+                <select id="category-select" class="sort-select">
+                    <option value="">全部分类</option>
+                    <option value="数码" selected>数码</option>
+                    <option value="电脑">电脑</option>
+                    <option value="手机">手机</option>
+                    <option value="家电">家电</option>
+                    <option value="服饰">服饰</option>
+                    <option value="食品">食品</option>
+                    <option value="日用">日用</option>
+                </select>
+                <input type="text" id="search" placeholder="搜索商品..." class="search-input">
+                <select id="sort-select" class="sort-select">
+                    <option value="article_time-desc">最新发布</option>
+                    <option value="voted-desc">最多点值</option>
+                    <option value="comments-desc">最多评论</option>
+                </select>
+                <button id="refresh-btn" class="btn btn-primary">刷新数据</button>
+            </div>
+
+            <!-- 监控控制栏 -->
+            <div id="monitor-controls" class="controls" style="display:none;">
+                <input type="text" id="monitor-keyword" placeholder="输入监控关键词，如：手机" class="search-input">
+                <input type="number" id="monitor-max-price" placeholder="最高价格（可选）" class="search-input" style="max-width:150px;">
+                <button id="add-monitor-btn" class="btn btn-primary">添加监控</button>
+                <button id="crawl-monitor-btn" class="btn btn-secondary">立即搜索</button>
+            </div>
+        </header>
+
+        <!-- 商品列表页面 -->
+        <div id="products-page">
+            <!-- 统计信息 -->
+            <div class="stats-bar">
+                <span id="total-count">共 0 条优惠</span>
+                <span id="last-update">最后更新: --</span>
+            </div>
+
+            <!-- 商品卡片网格 -->
+            <div id="products-grid" class="products-grid">
+                <!-- 卡片由 JS 动态渲染 -->
+            </div>
+
+            <!-- 加载更多 -->
+            <div class="load-more">
+                <button id="load-more-btn" class="btn btn-secondary">加载更多</button>
+            </div>
+        </div>
+
+        <!-- 监控页面 -->
+        <div id="monitor-page" style="display:none;">
+            <!-- 监控列表 -->
+            <div class="monitor-section">
+                <h3 class="section-title">我的监控</h3>
+                <div id="monitor-list" class="monitor-list">
+                    <!-- 由 JS 动态渲染 -->
+                </div>
+            </div>
+
+            <!-- 命中提醒 -->
+            <div class="monitor-section">
+                <div class="section-header">
+                    <h3 class="section-title">命中提醒</h3>
+                    <button id="mark-all-read-btn" class="btn btn-small">全部已读</button>
+                </div>
+                <div id="alerts-list" class="alerts-list">
+                    <!-- 由 JS 动态渲染 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
