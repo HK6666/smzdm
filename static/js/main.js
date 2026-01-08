@@ -36,11 +36,15 @@ const elements = {
     monitorControls: document.getElementById('monitor-controls'),
     monitorKeyword: document.getElementById('monitor-keyword'),
     monitorMaxPrice: document.getElementById('monitor-max-price'),
+    monitorPreferences: document.getElementById('monitor-preferences'),
     addMonitorBtn: document.getElementById('add-monitor-btn'),
     crawlMonitorBtn: document.getElementById('crawl-monitor-btn'),
     monitorList: document.getElementById('monitor-list'),
     alertsList: document.getElementById('alerts-list'),
-    markAllReadBtn: document.getElementById('mark-all-read-btn')
+    markAllReadBtn: document.getElementById('mark-all-read-btn'),
+    clearAllBtn: document.getElementById('clear-all-btn'),
+    // 设置页面
+    settingsPage: document.getElementById('settings-page')
 };
 
 // API 调用
@@ -78,9 +82,10 @@ const api = {
         return response.json();
     },
 
-    async addMonitor(keyword, maxPrice) {
+    async addMonitor(keyword, maxPrice, preferences) {
         const params = new URLSearchParams({ keyword });
         if (maxPrice) params.append('max_price', maxPrice);
+        if (preferences) params.append('preferences', preferences);
         const response = await fetch(`/api/monitor/add?${params.toString()}`, { method: 'POST' });
         return response.json();
     },
@@ -105,14 +110,42 @@ const api = {
         return response.json();
     },
 
+    async markGroupRead(groupId) {
+        const response = await fetch(`/api/monitor/alerts/group/read/${groupId}`, { method: 'POST' });
+        return response.json();
+    },
+
     async markAllAlertsRead() {
         const response = await fetch('/api/monitor/alerts/read-all', { method: 'POST' });
+        return response.json();
+    },
+
+    async clearAllAlerts() {
+        const response = await fetch('/api/monitor/alerts/clear-all', { method: 'POST' });
         return response.json();
     },
 
     // 定向爬取
     async searchCrawl(keyword) {
         const response = await fetch(`/api/crawler/search?keyword=${encodeURIComponent(keyword)}`, { method: 'POST' });
+        return response.json();
+    },
+
+    // 搜索日志相关 API
+    async getSearchLogs(monitorId = null, limit = 50) {
+        const params = new URLSearchParams({ limit });
+        if (monitorId) params.append('monitor_id', monitorId);
+        const response = await fetch(`/api/monitor/search-logs?${params.toString()}`);
+        return response.json();
+    },
+
+    async getSearchLogDetail(logId) {
+        const response = await fetch(`/api/monitor/search-logs/${logId}`);
+        return response.json();
+    },
+
+    async getLatestSearchLog(monitorId) {
+        const response = await fetch(`/api/monitor/search-logs/latest/${monitorId}`);
         return response.json();
     }
 };
@@ -334,13 +367,25 @@ function switchTab(tab) {
         elements.productsControls.style.display = 'flex';
         elements.monitorPage.style.display = 'none';
         elements.monitorControls.style.display = 'none';
-    } else {
+        if (elements.settingsPage) elements.settingsPage.style.display = 'none';
+    } else if (tab === 'monitor') {
         elements.productsPage.style.display = 'none';
         elements.productsControls.style.display = 'none';
         elements.monitorPage.style.display = 'block';
         elements.monitorControls.style.display = 'flex';
+        if (elements.settingsPage) elements.settingsPage.style.display = 'none';
         loadMonitors();
         loadAlerts();
+    } else if (tab === 'settings') {
+        elements.productsPage.style.display = 'none';
+        elements.productsControls.style.display = 'none';
+        elements.monitorPage.style.display = 'none';
+        elements.monitorControls.style.display = 'none';
+        if (elements.settingsPage) elements.settingsPage.style.display = 'block';
+        // 刷新 cookies 状态
+        if (typeof updateCookiesStatus === 'function') {
+            updateCookiesStatus();
+        }
     }
 }
 
@@ -378,9 +423,11 @@ function renderMonitorList() {
             <div class="monitor-info">
                 <span class="monitor-keyword">${monitor.keyword}</span>
                 ${monitor.max_price ? `<span class="monitor-price">≤ ¥${monitor.max_price}</span>` : ''}
+                ${monitor.preferences ? `<span class="monitor-pref" title="${monitor.preferences}">偏好: ${monitor.preferences.substring(0, 15)}${monitor.preferences.length > 15 ? '...' : ''}</span>` : ''}
             </div>
             <div class="monitor-actions">
                 <button class="btn-search" onclick="searchMonitor('${monitor.keyword}')">搜索</button>
+                <button class="btn-log" onclick="viewSearchLog(${monitor.id}, '${monitor.keyword}')">日志</button>
                 <button class="btn-toggle ${monitor.enabled ? '' : 'off'}" onclick="toggleMonitor(${monitor.id})">
                     ${monitor.enabled ? '已启用' : '已禁用'}
                 </button>
@@ -402,32 +449,72 @@ async function loadAlerts() {
     }
 }
 
-// 渲染提醒列表
+// 渲染提醒列表（支持聚合模式）
 function renderAlertsList() {
     if (state.alerts.length === 0) {
         elements.alertsList.innerHTML = '<div class="empty-list">暂无命中提醒</div>';
         return;
     }
 
-    elements.alertsList.innerHTML = state.alerts.map(alert => `
-        <div class="alert-item ${alert.is_read ? 'read' : ''}" onclick="openAlert(${alert.id}, '${alert.url}')">
-            <div class="alert-header">
-                <span class="alert-title">${alert.title}</span>
-                <span class="alert-time">${formatTime(alert.created_at)}</span>
-            </div>
-            <div class="alert-meta">
-                <span class="alert-price">${alert.price || '价格待定'}</span>
-                ${alert.mall ? `<span class="alert-mall">${alert.mall}</span>` : ''}
-            </div>
-            ${alert.ai_analysis ? `<div class="alert-ai">${alert.ai_analysis}</div>` : ''}
-        </div>
-    `).join('');
+    elements.alertsList.innerHTML = state.alerts.map(alert => {
+        // 判断是聚合组还是普通告警
+        const isGroup = alert.sku_name !== undefined;
+
+        if (isGroup) {
+            // 聚合组显示
+            const title = alert.sku_name || '未命名商品';
+            const price = alert.min_price ? `¥${alert.min_price}` : '价格待定';
+            const url = alert.min_price_url || '#';
+            const linkCount = alert.link_count || 1;
+
+            // 渲染子告警列表
+            const alertsHtml = (alert.alerts || []).map(a => `
+                <div class="sub-alert" onclick="event.stopPropagation(); window.open('${a.url}', '_blank')">
+                    <span class="sub-title" title="${a.title}">${a.title}</span>
+                    <span class="sub-price">${a.price || '价格待定'}</span>
+                    ${a.mall ? `<span class="sub-mall">${a.mall}</span>` : ''}
+                </div>
+            `).join('');
+
+            return `
+                <div class="alert-item alert-group ${alert.is_read ? 'read' : ''}" onclick="openAlertGroup(${alert.id}, '${url}')">
+                    <div class="alert-header">
+                        <span class="alert-title">${title}</span>
+                        <span class="alert-time">${formatTime(alert.created_at)}</span>
+                    </div>
+                    <div class="alert-meta">
+                        <span class="alert-price">${price}</span>
+                        <span class="alert-links">${linkCount} 个链接</span>
+                        ${alert.min_price_mall ? `<span class="alert-mall">${alert.min_price_mall}</span>` : ''}
+                    </div>
+                    ${alert.ai_analysis ? `<div class="alert-ai"><strong>AI 分析</strong><br>${alert.ai_analysis}</div>` : ''}
+                    ${alertsHtml ? `<div class="sub-alerts">${alertsHtml}</div>` : ''}
+                </div>
+            `;
+        } else {
+            // 普通告警显示（向后兼容）
+            return `
+                <div class="alert-item ${alert.is_read ? 'read' : ''}" onclick="openAlert(${alert.id}, '${alert.url}')">
+                    <div class="alert-header">
+                        <span class="alert-title">${alert.title}</span>
+                        <span class="alert-time">${formatTime(alert.created_at)}</span>
+                    </div>
+                    <div class="alert-meta">
+                        <span class="alert-price">${alert.price || '价格待定'}</span>
+                        ${alert.mall ? `<span class="alert-mall">${alert.mall}</span>` : ''}
+                    </div>
+                    ${alert.ai_analysis ? `<div class="alert-ai">${alert.ai_analysis}</div>` : ''}
+                </div>
+            `;
+        }
+    }).join('');
 }
 
 // 添加监控
 async function addMonitor() {
     const keyword = elements.monitorKeyword.value.trim();
     const maxPrice = elements.monitorMaxPrice.value;
+    const preferences = elements.monitorPreferences.value.trim();
 
     if (!keyword) {
         alert('请输入监控关键词');
@@ -436,11 +523,12 @@ async function addMonitor() {
 
     try {
         elements.addMonitorBtn.disabled = true;
-        const result = await api.addMonitor(keyword, maxPrice || null);
+        const result = await api.addMonitor(keyword, maxPrice || null, preferences || null);
 
         if (result.success) {
             elements.monitorKeyword.value = '';
             elements.monitorMaxPrice.value = '';
+            elements.monitorPreferences.value = '';
             loadMonitors();
         } else {
             alert(result.message || '添加失败');
@@ -491,6 +579,23 @@ async function openAlert(alertId, url) {
     window.open(url, '_blank');
 }
 
+// 打开聚合组（标记已读并跳转到最低价链接）
+async function openAlertGroup(groupId, url) {
+    try {
+        await api.markGroupRead(groupId);
+        updateAlertBadge(Math.max(0, state.unreadCount - 1));
+        // 更新本地状态
+        const group = state.alerts.find(a => a.id === groupId);
+        if (group) group.is_read = true;
+        renderAlertsList();
+    } catch (error) {
+        console.error('Failed to mark group as read:', error);
+    }
+    if (url && url !== '#') {
+        window.open(url, '_blank');
+    }
+}
+
 // 全部标记已读
 async function markAllAlertsRead() {
     try {
@@ -500,6 +605,24 @@ async function markAllAlertsRead() {
         renderAlertsList();
     } catch (error) {
         console.error('Failed to mark all as read:', error);
+    }
+}
+
+// 清空所有告警
+async function clearAllAlerts() {
+    if (!confirm('确定要清空所有告警吗？此操作不可恢复！')) return;
+
+    try {
+        const result = await api.clearAllAlerts();
+        if (result.success) {
+            state.alerts = [];
+            updateAlertBadge(0);
+            renderAlertsList();
+            alert(result.message);
+        }
+    } catch (error) {
+        console.error('Failed to clear alerts:', error);
+        alert('清空失败');
     }
 }
 
@@ -553,6 +676,7 @@ elements.tabBtns.forEach(btn => {
 elements.addMonitorBtn.addEventListener('click', addMonitor);
 elements.crawlMonitorBtn.addEventListener('click', crawlWithKeyword);
 elements.markAllReadBtn.addEventListener('click', markAllAlertsRead);
+elements.clearAllBtn.addEventListener('click', clearAllAlerts);
 
 // 初始化加载
 document.addEventListener('DOMContentLoaded', () => {
@@ -563,3 +687,80 @@ document.addEventListener('DOMContentLoaded', () => {
         updateAlertBadge(data.unread_count || 0);
     }).catch(() => {});
 });
+
+// 查看搜索日志
+async function viewSearchLog(monitorId, keyword) {
+    // 获取最新搜索日志
+    const modal = document.getElementById('log-modal');
+    const modalTitle = document.getElementById('log-modal-title');
+    const modalContent = document.getElementById('log-modal-content');
+
+    modalTitle.textContent = `搜索日志 - ${keyword}`;
+    modalContent.innerHTML = '<div class="log-loading">加载中...</div>';
+    modal.style.display = 'block';
+
+    try {
+        // 先获取最新的日志
+        const latest = await api.getLatestSearchLog(monitorId);
+
+        if (!latest.exists) {
+            modalContent.innerHTML = '<div class="log-empty">暂无搜索记录</div>';
+            return;
+        }
+
+        // 获取详细日志
+        const detail = await api.getSearchLogDetail(latest.id);
+
+        let statusClass = 'log-status-running';
+        let statusText = '运行中';
+        if (latest.status === 'success') {
+            statusClass = 'log-status-success';
+            statusText = '成功';
+        } else if (latest.status === 'failed') {
+            statusClass = 'log-status-failed';
+            statusText = '失败';
+        }
+
+        let html = `
+            <div class="log-header">
+                <div class="log-info">
+                    <span class="log-time">${formatTime(latest.created_at)}</span>
+                    <span class="${statusClass}">${statusText}</span>
+                </div>
+                <div class="log-stats">
+                    <span>找到商品: ${latest.products_found || 0}</span>
+                    <span>创建告警: ${latest.alerts_created || 0}</span>
+                </div>
+            </div>
+        `;
+
+        if (latest.error_message) {
+            html += `<div class="log-error">错误: ${latest.error_message}</div>`;
+        }
+
+        if (detail.log_content) {
+            html += `<div class="log-content"><pre>${detail.log_content}</pre></div>`;
+        } else {
+            html += '<div class="log-empty">暂无详细日志</div>';
+        }
+
+        modalContent.innerHTML = html;
+
+    } catch (error) {
+        console.error('Failed to load search log:', error);
+        modalContent.innerHTML = `<div class="log-error">加载失败: ${error.message}</div>`;
+    }
+}
+
+// 关闭日志模态框
+function closeLogModal() {
+    document.getElementById('log-modal').style.display = 'none';
+}
+
+// 点击模态框外部关闭
+window.onclick = function(event) {
+    const modal = document.getElementById('log-modal');
+    if (event.target === modal) {
+        modal.style.display = 'none';
+    }
+}

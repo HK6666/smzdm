@@ -4,15 +4,31 @@ __pycache__/
 *$py.class
 *.so
 .Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 venv/
 env/
-.venv/
+.venv
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
+*~
 
 # Environment
 .env
@@ -20,11 +36,42 @@ env/
 
 # Logs
 *.log
+logs/
 
 # Database
 *.db
+*.sqlite
 *.sqlite3
+
+# Playwright
+.playwright/
+ms-playwright/
+
+# Screenshots
+*.png
+*.jpg
+*.jpeg
+!screenshot_example.png
+!docs/screenshot*.png
+
+# Test files
+test_*.py
+*_test.py
+
+# Cookies (sensitive - IMPORTANT!)
+data/cookies.json
+
+# Temporary files
+*.tmp
+*.bak
+temp/
+tmp/
 
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Project specific
+captcha_screenshot.png
+smzdm_*_screenshot.png

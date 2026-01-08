@@ -22,6 +22,7 @@ from app.crud.monitor import MonitorCRUD
 from app.schemas.product import ProductCreate
 from app.database.connection import SessionLocal
 from app.services.ai_analyzer import get_analyzer
+from app.crawler.targeted_spider import get_targeted_spider
 
 logger = logging.getLogger(__name__)
 
@@ -252,7 +253,7 @@ class ZdmSpider:
         return new_count
 
     def _check_monitors(self, db, products: List[ProductCreate]):
-        """检查商品是否匹配监控条件"""
+        """检查商品是否匹配监控条件（含评论抓取用于 AI 分析）"""
         monitor_crud = MonitorCRUD(db)
         monitors = monitor_crud.get_monitors(enabled_only=True)
 
@@ -260,6 +261,7 @@ class ZdmSpider:
             return
 
         analyzer = get_analyzer()
+        targeted_spider = get_targeted_spider()
         alert_count = 0
 
         for product in products:
@@ -270,11 +272,23 @@ class ZdmSpider:
             )
 
             for monitor in matched:
-                # 调用 AI 分析
+                # 抓取评论作为额外信息
+                comments = ""
+                if product.url:
+                    try:
+                        comments = targeted_spider._fetch_comments(product.url)
+                        if comments:
+                            logger.info(f"获取到评论用于AI分析: {len(comments)} 字符")
+                    except Exception as e:
+                        logger.warning(f"获取评论失败: {e}")
+
+                # 调用 AI 分析（传入评论作为额外信息）
+                extra_info = f"网友评论:\n{comments}" if comments else ""
                 ai_result = analyzer.analyze(
                     title=product.title,
                     price=product.price,
-                    mall=product.mall
+                    mall=product.mall,
+                    extra_info=extra_info
                 )
                 ai_analysis = ai_result.get("analysis", "") if ai_result else ""
 

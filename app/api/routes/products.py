@@ -129,9 +129,10 @@ async def search_crawler(
     if TargetedSpider.is_running():
         return {"success": False, "message": "定向爬虫正在运行中，请稍后再试", "new_count": 0, "alert_count": 0}
 
-    # 同步执行以便返回结果
+    # 在独立线程中运行同步代码
+    import asyncio
     spider = get_targeted_spider()
-    result = spider.search_crawl(keyword=keyword, max_pages=max_pages)
+    result = await asyncio.to_thread(spider.search_crawl, keyword=keyword, max_pages=max_pages)
 
     return result
 

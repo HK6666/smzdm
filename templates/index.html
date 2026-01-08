@@ -18,6 +18,7 @@
                         定向监控
                         <span id="alert-badge" class="alert-badge" style="display:none;">0</span>
                     </button>
+                    <button class="tab-btn" data-tab="settings">设置</button>
                 </div>
             </div>
 
@@ -44,8 +45,9 @@
 
             <!-- 监控控制栏 -->
             <div id="monitor-controls" class="controls" style="display:none;">
-                <input type="text" id="monitor-keyword" placeholder="输入监控关键词，如：手机" class="search-input">
-                <input type="number" id="monitor-max-price" placeholder="最高价格（可选）" class="search-input" style="max-width:150px;">
+                <input type="text" id="monitor-keyword" placeholder="监控关键词，如：手机" class="search-input" style="min-width:120px;flex:0.8;">
+                <input type="number" id="monitor-max-price" placeholder="最高价格" class="search-input" style="max-width:100px;">
+                <input type="text" id="monitor-preferences" placeholder="偏好，如：大内存、国产品牌" class="search-input" style="flex:1;">
                 <button id="add-monitor-btn" class="btn btn-primary">添加监控</button>
                 <button id="crawl-monitor-btn" class="btn btn-secondary">立即搜索</button>
             </div>
@@ -84,15 +86,91 @@
             <div class="monitor-section">
                 <div class="section-header">
                     <h3 class="section-title">命中提醒</h3>
-                    <button id="mark-all-read-btn" class="btn btn-small">全部已读</button>
+                    <div class="header-actions">
+                        <button id="mark-all-read-btn" class="btn btn-small">全部已读</button>
+                        <button id="clear-all-btn" class="btn btn-small btn-danger">清空</button>
+                    </div>
                 </div>
                 <div id="alerts-list" class="alerts-list">
                     <!-- 由 JS 动态渲染 -->
                 </div>
             </div>
         </div>
+
+        <!-- 设置页面 -->
+        <div id="settings-page" style="display:none;">
+            <div class="settings-section">
+                <h3 class="section-title">Cookies 配置</h3>
+
+                <!-- Cookies 状态卡片 -->
+                <div class="card settings-card">
+                    <div class="cookies-status" id="cookies-status">
+                        <div class="status-loading">检查中...</div>
+                    </div>
+                </div>
+
+                <!-- Cookies 配置说明 -->
+                <div class="card settings-card">
+                    <h4 class="card-title">如何获取 Cookies？</h4>
+                    <div class="instructions">
+                        <p><strong>步骤：</strong></p>
+                        <ol>
+                            <li>安装 Chrome 扩展：<a href="https://chrome.google.com/webstore/detail/editthiscookie" target="_blank">EditThisCookie</a></li>
+                            <li>访问 <a href="https://www.smzdm.com" target="_blank">什么值得买</a> 并登录</li>
+                            <li>点击浏览器扩展图标，选择 "Export" > "JSON 格式"下载</li>
+                            <li>将下载的文件内容复制粘贴到下方文本框</li>
+                        </ol>
+                        <p class="tip"><strong>提示：</strong>Cookies 有效期通常为 7-30 天，过期后需重新配置。</p>
+                    </div>
+                </div>
+
+                <!-- Cookies 编辑器 -->
+                <div class="card settings-card">
+                    <h4 class="card-title">Cookies JSON</h4>
+                    <textarea
+                        id="cookies-input"
+                        class="cookies-textarea"
+                        placeholder='粘贴 cookies JSON，例如：
+[
+  {
+    "name": "key_name",
+    "value": "key_value",
+    "domain": ".smzdm.com",
+    "path": "/"
+  }
+]'
+                        rows="10"
+                    ></textarea>
+                    <div class="button-group">
+                        <button id="save-cookies-btn" class="btn btn-primary">保存 Cookies</button>
+                        <button id="delete-cookies-btn" class="btn btn-danger">删除 Cookies</button>
+                        <button id="test-cookies-btn" class="btn btn-secondary">测试连接</button>
+                    </div>
+                </div>
+
+                <!-- 测试结果 -->
+                <div id="test-result" class="card settings-card" style="display:none;">
+                    <h4 class="card-title">测试结果</h4>
+                    <div id="test-result-content" class="test-result-content"></div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <script src="/static/js/main.js"></script>
+    <!-- 搜索日志模态框 -->
+    <div id="log-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="log-modal-title">搜索日志</h3>
+                <span class="modal-close" onclick="closeLogModal()">&times;</span>
+            </div>
+            <div id="log-modal-content" class="modal-body">
+                <!-- 日志内容由 JS 动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js?v=5"></script>
+    <script src="/static/js/settings.js?v=1"></script>
 </body>
 </html>

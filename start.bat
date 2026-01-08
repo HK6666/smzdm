@@ -1,5 +1,5 @@
 @echo off
-chcp 65001 >nul
+chcp 65001 >nul 2>&1
 title ZDM Crawler 启动器
 
 echo ========================================
@@ -9,25 +9,26 @@ echo.
 
 :: 检测端口 9527 是否被占用
 echo [1/3] 检测端口 9527...
-for /f "tokens=5" %%a in ('netstat -ano ^| findstr ":9527" ^| findstr "LISTENING"') do (
-    set PID=%%a
+
+set "PID="
+for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr ":9527.*LISTENING"') do (
+    if not defined PID set "PID=%%a"
 )
 
 if defined PID (
     echo [!] 端口 9527 已被进程 %PID% 占用
     echo [2/3] 正在终止进程 %PID%...
-    taskkill /PID %PID% /F >nul 2>&1
-    if %errorlevel%==0 (
-        echo [√] 进程已终止
+    taskkill /F /PID %PID% >nul 2>&1
+    if errorlevel 1 (
+        echo [!] 尝试强制终止...
+        taskkill /F /IM python.exe >nul 2>&1
+        timeout /t 2 /nobreak >nul
     ) else (
-        echo [x] 无法终止进程，请手动关闭后重试
-        pause
-        exit /b 1
+        echo [OK] 进程已终止
     )
-    :: 等待端口释放
     timeout /t 2 /nobreak >nul
 ) else (
-    echo [√] 端口 9527 未被占用
+    echo [OK] 端口 9527 未被占用
 )
 
 :: 切换到脚本所在目录

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "key_name",
+    "value": "key_value",
+    "domain": ".smzdm.com",
+    "path": "/",
+    "expires": 1735689600,
+    "httpOnly": true,
+    "secure": true,
+    "sameSite": "Lax"
+  }
+]

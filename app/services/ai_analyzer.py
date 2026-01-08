@@ -25,9 +25,17 @@ class AIAnalyzer:
 4. 优惠力度如何
 5. 潜在的坑（如阉割版、翻新机等）
 
+【重要】如果提供了网友评论，请特别关注：
+- 评论中提到的隐藏优惠券、叠加优惠
+- 更低价格的获取方式（如凑单、会员价、新人价）
+- 活动技巧和省钱攻略
+- 商品的真实使用体验和缺陷
+- 值友提供的历史低价参考
+
 请用简洁的中文回复，包含：
 - 值得买指数：1-10分
 - 简短理由（50字以内）
+- 评论亮点：如有优惠信息请单独列出
 - 建议：买/观望/不买"""
 
     def __init__(self):
@@ -69,7 +77,7 @@ class AIAnalyzer:
                     {"role": "system", "content": self.SYSTEM_PROMPT},
                     {"role": "user", "content": user_content}
                 ],
-                max_tokens=200,
+                max_tokens=500,
                 temperature=0.7
             )
 

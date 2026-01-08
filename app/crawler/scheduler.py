@@ -105,7 +105,7 @@ class AutoRefresher:
 
             for monitor in monitors:
                 logger.info(f"定向搜索监控关键词: {monitor.keyword}")
-                result = spider.search_crawl(keyword=monitor.keyword, max_pages=2)
+                result = spider.search_crawl(keyword=monitor.keyword, max_pages=2, monitor_id=monitor.id)
 
                 if result.get("success"):
                     total_new += result.get("new_count", 0)

@@ -457,6 +457,20 @@ body {
     margin-bottom: 16px;
 }
 
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-danger {
+    background: #f44336 !important;
+    color: white !important;
+}
+
+.btn-danger:hover {
+    background: #d32f2f !important;
+}
+
 .section-title {
     color: #333;
     font-size: 16px;
@@ -526,6 +540,15 @@ body {
     background: rgba(229, 57, 53, 0.1);
     padding: 4px 10px;
     border-radius: 6px;
+}
+
+.monitor-pref {
+    font-size: 12px;
+    color: #7c4dff;
+    background: rgba(124, 77, 255, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: help;
 }
 
 .monitor-actions {
@@ -666,4 +689,360 @@ body {
     padding: 40px 20px;
     color: #999;
     font-size: 14px;
+}
+
+/* 聚合组样式 */
+.alert-group {
+    border-left-color: #2196f3;
+}
+
+.alert-links {
+    font-size: 12px;
+    color: #2196f3;
+    background: rgba(33, 150, 243, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+/* 子告警列表 */
+.sub-alerts {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sub-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.sub-alert:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateX(4px);
+}
+
+.sub-title {
+    flex: 1;
+    font-size: 13px;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sub-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e53935;
+    white-space: nowrap;
+}
+
+.sub-mall {
+    font-size: 11px;
+    color: #666;
+    background: #f0f0f0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+/* ===== 设置页面 ===== */
+.settings-section {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.settings-card {
+    margin-bottom: 20px;
+}
+
+.card-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #333;
+}
+
+/* Cookies 状态 */
+.cookies-status {
+    padding: 20px;
+    text-align: center;
+}
+
+.status-configured,
+.status-not-configured,
+.status-loading,
+.status-error {
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.status-configured {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+}
+
+.status-not-configured {
+    background: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffcc80;
+}
+
+.status-loading {
+    background: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #90caf9;
+}
+
+.status-error {
+    background: #ffebee;
+    color: #c62828;
+    border: 1px solid #ef9a9a;
+}
+
+/* 说明文本 */
+.instructions {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #666;
+}
+
+.instructions ol {
+    margin: 12px 0;
+    padding-left: 24px;
+}
+
+.instructions li {
+    margin-bottom: 8px;
+}
+
+.instructions a {
+    color: #1976d2;
+    text-decoration: none;
+}
+
+.instructions a:hover {
+    text-decoration: underline;
+}
+
+.tip {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: #f5f5f5;
+    border-left: 3px solid #ff9800;
+    border-radius: 4px;
+}
+
+/* Cookies 文本框 */
+.cookies-textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    resize: vertical;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+.cookies-textarea:focus {
+    outline: none;
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+}
+
+/* 按钮组 */
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+/* 测试结果 */
+.test-result-content {
+    padding: 12px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.test-success {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.test-error {
+    background: #ffebee;
+    color: #c62828;
+}
+
+/* 日志按钮 */
+.btn-log {
+    padding: 6px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.btn-log:hover {
+    background: #f5f5f5;
+    border-color: #999;
+}
+
+/* 模态框 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    border-radius: 8px;
+    width: 80%;
+    max-width: 800px;
+    max-height: 80vh;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.modal-close {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.modal-close:hover,
+.modal-close:focus {
+    color: #000;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: calc(80vh - 80px);
+    overflow-y: auto;
+}
+
+/* 日志内容样式 */
+.log-loading {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+.log-empty {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.log-error {
+    background: #ffebee;
+    color: #c62828;
+    padding: 12px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.log-header {
+    margin-bottom: 16px;
+}
+
+.log-info {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.log-time {
+    color: #666;
+    font-size: 14px;
+}
+
+.log-status-running {
+    background: #fff3e0;
+    color: #e65100;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.log-status-success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.log-status-failed {
+    background: #ffebee;
+    color: #c62828;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.log-stats {
+    display: flex;
+    gap: 20px;
+    color: #666;
+    font-size: 14px;
+}
+
+.log-content {
+    background: #f5f5f5;
+    border-radius: 4px;
+    padding: 16px;
+    margin-top: 12px;
+}
+
+.log-content pre {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #333;
 }

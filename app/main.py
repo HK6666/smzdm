@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 
 from app.api.routes import products
 from app.api.routes import monitor
+from app.api.routes import cookies_config
 from app.database.connection import engine, Base
 from app.config import get_settings
 from app.crawler.scheduler import start_auto_refresher, stop_auto_refresher
@@ -52,6 +53,7 @@ templates = Jinja2Templates(directory="templates")
 # 注册 API 路由
 app.include_router(products.router)
 app.include_router(monitor.router)
+app.include_router(cookies_config.router)
 
 
 @app.get("/")
